@@ -1,35 +1,30 @@
 {% extends 'courses/base.html' %}
+{% block title %}Add a lesson · Northstar Learning{% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <h2 style="text-align: center; color: #34495e;">Add Lesson to "{{ course.title }}"</h2>
-
-    {{ form.media }}
-
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        {% for field in form %}
-        <div class="form-group">
-            <label style="font-weight: bold; display: block; margin-bottom: 5px;">{{ field.label }}</label>
-
-            {{ field }}
-
-            {% if field.help_text %}
-            <small style="color: #7f8c8d;">{{ field.help_text }}</small>
-            {% endif %}
-
-            {% if field.errors %}
-            <div style="color: red; font-size: 0.9em;">
-                {{ field.errors }}
+<a href="{% url 'course_detail' course.id %}" class="back-link"><span aria-hidden="true">←</span> {{ course.title }}</a>
+<section class="form-layout lesson-form-layout">
+    <div class="form-aside">
+        <p class="eyebrow">Build your syllabus</p>
+        <h1>One good lesson at a time.</h1>
+        <p>Add a clear explanation, a video, downloadable materials, or a quick knowledge check.</p>
+        <span class="form-aside-mark" aria-hidden="true">✳</span>
+    </div>
+    <div class="form-card form-card-wide">
+        <div class="form-card-heading"><p class="eyebrow">{{ course.title }}</p><h2>Add a lesson</h2></div>
+        {{ form.media }}
+        <form method="post" enctype="multipart/form-data" class="stacked-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="field-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
             </div>
-            {% endif %}
-        </div>
-        {% endfor %}
-
-        <button type="submit" class="btn" style="width: 100%; margin-top: 10px; background-color: #27ae60;">
-            ➕ Add Lesson
-        </button>
-    </form>
-</div>
+            {% endfor %}
+            <button type="submit" class="button">Add lesson <span aria-hidden="true">→</span></button>
+        </form>
+    </div>
+</section>
 {% endblock %}

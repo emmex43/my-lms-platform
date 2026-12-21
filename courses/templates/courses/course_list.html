@@ -1,304 +1,74 @@
 {% extends 'courses/base.html' %}
+{% block title %}Explore courses · Northstar Learning{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 1200px;">
-
-  <div class="section-header">
-    <div class="header-text">
-      <h1>Explore Courses</h1>
-      <p>Learn Fast and Excel in your career</p>
+<section class="catalog-hero">
+    <div class="catalog-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A better way to grow</p>
+        <h1>Small steps.<br><span>Big possibilities.</span></h1>
+        <p class="hero-description">Build practical skills with thoughtful courses created by people who love what they do.</p>
+        <a href="#course-catalog" class="button">Find your next course <span aria-hidden="true">↘</span></a>
     </div>
-
-    {% if user.is_authenticated %}
-    <a href="{% url 'create_course' %}" class="btn-create">
-      <span class="plus-icon">+</span> New Course
-    </a>
-    {% endif %}
-  </div>
-
-  <div class="search-bar-container">
-    <form class="search-form">
-      <input type="text" placeholder="What do you want to learn?..." class="search-input">
-      <button type="submit" class="search-btn">
-        <i class="fas fa-search"></i> </button>
-    </form>
-  </div>
-
-  <div class="course-grid">
-    {% for course in courses %}
-    <div class="course-card">
-
-      <div class="card-image">
-        {% if course.course_image %}
-        <img src="{{ course.course_image.url }}" alt="{{ course.title }}">
-        {% else %}
-        <div class="placeholder-img">📚</div>
-        {% endif %}
-      </div>
-
-      <div class="card-content">
-        <h3>{{ course.title }}</h3>
-        <p class="description">
-          {{ course.description|truncatewords:20 }}
-        </p>
-
-        <div class="instructor-row">
-          {% if course.instructor.profile.profile_pic %}
-          <img src="{{ course.instructor.profile.profile_pic.url }}" class="instructor-avatar"
-            alt="{{ course.instructor.username }}">
-          {% else %}
-          <div class="instructor-avatar-placeholder"></div>
-          {% endif %}
-
-          <div class="instructor-info">
-            <p class="instructor-name">{{ course.instructor.username }}</p>
-            <p class="instructor-title">{{ course.instructor.profile.title|default:"Instructor" }}</p>
-          </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-card">
+            <span class="art-card-label">YOUR NEXT CHAPTER</span>
+            <span class="art-spark">✳</span>
+            <span class="art-card-caption">Curiosity<br>looks good on you.</span>
         </div>
-
-        <a href="{% url 'course_detail' course.id %}" class="btn-outline">View Course</a>
-      </div>
+        <span class="art-note">Keep learning<br>at your own pace.</span>
     </div>
-    {% empty %}
-    <div class="empty-state">
-      <p>No courses found yet. Be the first to teach!</p>
+</section>
+
+<section class="catalog-section" id="course-catalog">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">The learning library</p>
+            <h2>Explore courses</h2>
+        </div>
+        <span class="result-count">{{ courses|length }} course{{ courses|length|pluralize }}</span>
     </div>
-    {% endfor %}
-  </div>
 
-</div>
-
-<style>
-  /* --- HEADER SECTION --- */
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #ecf0f1;
-  }
-
-  .header-text h1 {
-    font-size: 2.2rem;
-    color: #2c3e50;
-    margin: 0 0 5px 0;
-  }
-
-  .header-text p {
-    color: #7f8c8d;
-    font-size: 1.1rem;
-    margin: 0;
-  }
-
-  /* --- CREATE BUTTON --- */
-  .btn-create {
-    background-color: #27ae60;
-    color: white;
-    padding: 12px 25px;
-    border-radius: 50px;
-    /* Pill shape */
-    text-decoration: none;
-    font-weight: bold;
-    box-shadow: 0 4px 6px rgba(39, 174, 96, 0.2);
-    transition: transform 0.2s, box-shadow 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .btn-create:hover {
-    background-color: #219150;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(39, 174, 96, 0.3);
-  }
-
-  .plus-icon {
-    font-size: 1.2rem;
-    line-height: 1;
-  }
-
-  /* --- BETTER SEARCH BAR --- */
-  .search-form {
-    display: flex;
-    gap: 10px;
-  }
-
-  .search-input {
-    flex-grow: 1;
-    /* Takes up available space */
-    padding: 12px 20px;
-    border: 2px solid #ecf0f1;
-    border-radius: 50px;
-    /* Fully rounded looks more like a search bar */
-    font-size: 1rem;
-  }
-
-  .search-btn {
-    background-color: #2c3e50;
-    color: white;
-    border: none;
-    width: 50px;
-    /* Circle button */
-    height: 50px;
-    /* Circle button */
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 1.2rem;
-    transition: background 0.2s;
-  }
-
-  .search-btn:hover {
-    background-color: #34495e;
-  }
-
-  /* --- MOBILE TWEAKS --- */
-  @media (max-width: 768px) {
-
-    /* Make the button "fit content" instead of full width */
-    .btn-create {
-      width: auto;
-      align-self: flex-start;
-      /* Align to left */
-    }
-  }
-
-  /* --- COURSE GRID --- */
-  .course-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    /* Slightly wider cards */
-    gap: 30px;
-  }
-
-  .course-card {
-    background: white;
-    border-radius: 15px;
-    /* Softer corners */
-    overflow: hidden;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-    /* Softer shadow */
-    border: 1px solid #f0f0f0;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .course-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-  }
-
-  .card-image {
-    height: 200px;
-    background: #f0f0f0;
-    overflow: hidden;
-  }
-
-  .card-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s;
-  }
-
-  .course-card:hover .card-image img {
-    transform: scale(1.05);
-    /* Subtle zoom effect */
-  }
-
-  .placeholder-img {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, #3498db, #8e44ad);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-    color: white;
-  }
-
-  .card-content {
-    padding: 25px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-  }
-
-  .card-content h3 {
-    margin: 0 0 10px 0;
-    font-size: 1.4rem;
-    color: #2c3e50;
-    font-weight: 700;
-  }
-
-  .description {
-    color: #7f8c8d;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin-bottom: 20px;
-  }
-
-  /* --- INSTRUCTOR ROW --- */
-  .instructor-row {
-    display: flex;
-    align-items: center;
-    margin-top: auto;
-    /* Pushes it to bottom */
-    margin-bottom: 20px;
-    padding-top: 15px;
-    border-top: 1px solid #f5f6fa;
-  }
-
-  .instructor-avatar {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-right: 12px;
-    border: 2px solid white;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  }
-
-  .instructor-avatar-placeholder {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background: #bdc3c7;
-    margin-right: 12px;
-  }
-
-  .instructor-info p {
-    margin: 0;
-  }
-
-  .instructor-name {
-    font-weight: bold;
-    font-size: 0.95rem;
-    color: #2c3e50;
-  }
-
-  .instructor-title {
-    font-size: 0.8rem;
-    color: #95a5a6;
-  }
-
-  /* --- VIEW BUTTON --- */
-  .btn-outline {
-    display: block;
-    text-align: center;
-    padding: 12px;
-    border: 2px solid #3498db;
-    color: #3498db;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    transition: all 0.2s;
-  }
-
-  .btn-outline:hover {
-    background: #3498db;
-    color: white;
-  }
-</style>
+    <div class="course-grid">
+        {% for course in courses %}
+        <article class="course-card">
+            <a class="course-cover" href="{% url 'course_detail' course.id %}" aria-label="View {{ course.title }}">
+                {% if course.course_image %}
+                <img src="{{ course.course_image.url }}" alt="">
+                {% else %}
+                <img src="{{ course.image_url }}" alt="">
+                {% endif %}
+                <span class="cover-badge">Course</span>
+                <span class="cover-arrow" aria-hidden="true">↗</span>
+            </a>
+            <div class="course-card-body">
+                <p class="course-meta">{{ course.lessons.count }} lesson{{ course.lessons.count|pluralize }}</p>
+                <h3><a href="{% url 'course_detail' course.id %}">{{ course.title }}</a></h3>
+                <p class="course-description">{{ course.description|truncatewords:22 }}</p>
+                <div class="instructor-row">
+                    {% if course.instructor.profile.profile_pic %}
+                    <img src="{{ course.instructor.profile.profile_pic.url }}" class="instructor-avatar" alt="">
+                    {% else %}
+                    <span class="instructor-avatar avatar-fallback">{{ course.instructor.username|first|upper }}</span>
+                    {% endif %}
+                    <div>
+                        <span class="instructor-name">{{ course.instructor.username }}</span>
+                        <span class="instructor-title">{{ course.instructor.profile.title|default:"Course instructor" }}</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">✳</span>
+            <h3>Your next favorite course is on its way.</h3>
+            <p>There aren’t any courses here yet. Check back soon or be the first to teach.</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'create_course' %}" class="button button-secondary">Create a course</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

@@ -2,6 +2,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 from .forms import CourseForm, LessonForm, ProfileForm
 from .models import Course, Lesson, Profile
 
@@ -26,7 +28,14 @@ def course_detail(request, course_id):
 @login_required
 def lesson_detail(request, course_id, lesson_id):
     course = get_object_or_404(Course, pk=course_id)
-    lesson = get_object_or_404(Lesson, pk=lesson_id)
+    lesson = get_object_or_404(Lesson, pk=lesson_id, course=course)
+
+    if not (
+        request.user.is_superuser
+        or request.user == course.instructor
+        or course.students.filter(pk=request.user.pk).exists()
+    ):
+        return HttpResponseForbidden("Enroll in this course to view its lessons.")
 
     quiz_result = None  # Variable to store if they got it right or wrong
 
@@ -35,7 +44,7 @@ def lesson_detail(request, course_id, lesson_id):
         # Get the answer they clicked (A, B, or C)
         student_answer = request.POST.get('answer')
 
-        if student_answer == lesson.correct_answer:
+        if student_answer and student_answer == lesson.correct_answer:
             quiz_result = "Correct! 🎉"
         else:
             quiz_result = "Incorrect. Try again! ❌"
@@ -79,6 +88,7 @@ def student_dashboard(request):
 
 
 @login_required
+@require_POST
 def enroll_course(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
     course.students.add(request.user)
@@ -113,7 +123,7 @@ def edit_course(request, course_id):
         return render(request, 'courses/error.html', {'message': "You don't have permission!"})
 
     if request.method == 'POST':
-        form = CourseForm(request.POST, instance=course)
+        form = CourseForm(request.POST, request.FILES, instance=course)
         if form.is_valid():
             form.save()
             return redirect('course_detail', course_id=course.id)

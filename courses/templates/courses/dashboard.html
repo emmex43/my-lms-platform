@@ -1,27 +1,76 @@
 {% extends 'courses/base.html' %}
+{% block title %}My learning · Northstar Learning{% endblock %}
 
 {% block content %}
-<h1 style="border-bottom: 2px solid #3498db; padding-bottom: 10px;">My Learning Dashboard</h1>
+<section class="page-intro dashboard-intro">
+    <div>
+        <p class="eyebrow">Your learning space</p>
+        <h1>Welcome back, {{ user.first_name|default:user.username }}.</h1>
+        <p>Pick up where you left off, or make something worth learning.</p>
+    </div>
+    <a href="{% url 'course_list' %}" class="button button-secondary">Browse the library <span aria-hidden="true">↗</span></a>
+</section>
 
-<div style="margin-top: 20px;">
-    {% if courses %}
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
-        {% for course in courses %}
-        <div class="course-card">
-            <img src="{{ course.image_url }}" alt="Course Image"
-                style="width:100%; height:150px; object-fit: cover; border-radius: 5px;">
-            <h3>{{ course.title }}</h3>
-            <p>{{ course.description|truncatewords:20 }}</p>
-            <a href="{% url 'course_detail' course.id %}" class="btn">Continue Learning →</a>
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Keep your momentum</p>
+            <h2>Courses you’re taking</h2>
         </div>
+        <span class="result-count">{{ enrolled_courses|length }} course{{ enrolled_courses|length|pluralize }}</span>
+    </div>
+    {% if enrolled_courses %}
+    <div class="course-grid">
+        {% for course in enrolled_courses %}
+        <article class="course-card">
+            <a class="course-cover" href="{% url 'course_detail' course.id %}" aria-label="Continue {{ course.title }}">
+                {% if course.course_image %}<img src="{{ course.course_image.url }}" alt="">
+                {% else %}<img src="{{ course.image_url }}" alt="">{% endif %}
+                <span class="cover-badge">Your course</span>
+                <span class="cover-arrow" aria-hidden="true">↗</span>
+            </a>
+            <div class="course-card-body">
+                <p class="course-meta">{{ course.lessons.count }} lesson{{ course.lessons.count|pluralize }}</p>
+                <h3><a href="{% url 'course_detail' course.id %}">{{ course.title }}</a></h3>
+                <p class="course-description">{{ course.description|truncatewords:18 }}</p>
+                <a href="{% url 'course_detail' course.id %}" class="text-link">Continue learning <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
         {% endfor %}
     </div>
     {% else %}
-    <div style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
-        <h3>You haven't joined any classes yet!</h3>
-        <p>Browse our catalog to start learning.</p>
-        <a href="{% url 'course_list' %}" class="btn">Browse Courses</a>
+    <div class="empty-state empty-state-inline">
+        <span class="empty-icon" aria-hidden="true">↗</span>
+        <h3>Make this your learning season.</h3>
+        <p>Join a course and your progress will show up here.</p>
+        <a href="{% url 'course_list' %}" class="button">Explore courses</a>
     </div>
     {% endif %}
-</div>
+</section>
+
+<section class="dashboard-section teaching-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Share what you know</p>
+            <h2>Courses you’re teaching</h2>
+        </div>
+        <a href="{% url 'create_course' %}" class="text-link">Create a course <span aria-hidden="true">↗</span></a>
+    </div>
+    {% if teaching_courses %}
+    <div class="teaching-list">
+        {% for course in teaching_courses %}
+        <a href="{% url 'course_detail' course.id %}" class="teaching-item">
+            <span class="teaching-icon" aria-hidden="true">✳</span>
+            <span class="teaching-copy"><strong>{{ course.title }}</strong><small>{{ course.lessons.count }} lesson{{ course.lessons.count|pluralize }}</small></span>
+            <span class="teaching-arrow" aria-hidden="true">↗</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="teaching-empty">
+        <p>Have an idea worth sharing? Turn it into a course.</p>
+        <a href="{% url 'create_course' %}" class="text-link">Start teaching <span aria-hidden="true">→</span></a>
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

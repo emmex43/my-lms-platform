@@ -3,61 +3,69 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Learning Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f7f2">
+    <title>{% block title %}Northstar Learning{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'courses/style.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <a href="{% url 'course_list' %}" class="logo">LMS Platform</a>
-                <a href="{% url 'course_list' %}" class="nav-item desktop-only">Courses</a>
-            </div>
+    <header class="site-header">
+        <nav class="nav-shell" aria-label="Main navigation">
+            <a href="{% url 'course_list' %}" class="brand" aria-label="Northstar Learning home">
+                <span class="brand-mark" aria-hidden="true">N</span>
+                <span>northstar<span class="brand-light"> learning</span></span>
+            </a>
 
-            <button class="hamburger" id="hamburger-btn">
-                <i class="fas fa-bars"></i>
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false"
+                aria-controls="primary-nav" aria-label="Open navigation">
+                <span></span><span></span>
             </button>
 
-            <div class="nav-links" id="nav-links">
-                <a href="{% url 'course_list' %}" class="nav-item mobile-only">Courses</a>
-
+            <div class="nav-links" id="primary-nav">
+                <a href="{% url 'course_list' %}" class="nav-link">Explore</a>
                 {% if user.is_authenticated %}
-                <span class="nav-text">Hi, {{ user.username }}</span>
-                <a href="{% url 'create_course' %}" class="nav-item highlight">Teach</a>
-                <a href="{% url 'profile' %}" class="nav-item profile-link">
+                <a href="{% url 'dashboard' %}" class="nav-link">My learning</a>
+                <a href="{% url 'create_course' %}" class="nav-link">Teach</a>
+                <a href="{% url 'profile' %}" class="nav-profile">
                     {% if user.profile.profile_pic %}
-                    <img src="{{ user.profile.profile_pic.url }}" class="nav-avatar" alt="Profile">
+                    <img src="{{ user.profile.profile_pic.url }}" class="nav-avatar" alt="">
+                    {% else %}
+                    <span class="avatar-fallback">{{ user.username|first|upper }}</span>
                     {% endif %}
-                    Profile
+                    <span>{{ user.username }}</span>
                 </a>
-
                 <form action="{% url 'account_logout' %}" method="post" class="logout-form">
                     {% csrf_token %}
-                    <button type="submit" class="nav-item btn-logout">Logout</button>
+                    <button type="submit" class="nav-link nav-logout">Log out</button>
                 </form>
                 {% else %}
-                <a href="{% url 'account_login' %}" class="nav-item">Login</a>
-                <a href="{% url 'account_signup' %}" class="nav-item btn-signup">Sign Up</a>
+                <a href="{% url 'account_login' %}" class="nav-link">Log in</a>
+                <a href="{% url 'account_signup' %}" class="button button-small">Get started</a>
                 {% endif %}
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <div class="container main-content">
-        {% block content %}
-        {% endblock %}
-    </div>
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <a href="{% url 'course_list' %}" class="footer-brand">northstar learning</a>
+        <p>Make room for what’s next.</p>
+    </footer>
 
     <script>
-        const hamburger = document.getElementById('hamburger-btn');
-        const navLinks = document.getElementById('nav-links');
+        const menuToggle = document.getElementById('menu-toggle');
+        const primaryNav = document.getElementById('primary-nav');
 
-        hamburger.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
+        menuToggle.addEventListener('click', () => {
+            const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+            menuToggle.setAttribute('aria-expanded', String(!isOpen));
+            menuToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+            primaryNav.classList.toggle('is-open', !isOpen);
         });
     </script>
 </body>

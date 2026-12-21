@@ -1,42 +1,38 @@
 {% extends 'courses/base.html' %}
-{% load socialaccount %} {% block content %}
-<div
-    style="max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+{% load socialaccount %}
+{% block title %}Create account · Northstar Learning{% endblock %}
 
-    <h2 style="text-align: center; margin-bottom: 20px;">Join the Platform</h2>
-
-    <a href="{% provider_login_url 'google' %}" class="btn"
-        style="background-color: #DB4437; color: white; width: 100%; display: block; margin-bottom: 20px; text-decoration: none; text-align: center;">
-        <span style="margin-right: 10px; font-weight: bold;">G</span> Sign up with Google
-    </a>
-
-    <div style="display: flex; align-items: center; margin: 20px 0;">
-        <hr style="flex-grow: 1; border: 0; border-top: 1px solid #ccc;">
-        <span style="padding: 0 10px; color: #777;">OR</span>
-        <hr style="flex-grow: 1; border: 0; border-top: 1px solid #ccc;">
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-aside auth-aside-signup">
+        <span class="auth-aside-mark" aria-hidden="true">N.</span>
+        <p class="eyebrow">A little curiosity goes a long way</p>
+        <h1>Make space<br>to grow.</h1>
+        <p>Find your next skill, meet thoughtful teachers, and learn at your own pace.</p>
     </div>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% for field in form %}
-        <div style="margin-bottom: 15px;">
-            <label style="display:block; margin-bottom: 5px; font-weight: bold;">{{ field.label }}</label>
-            {{ field }}
-            {% if field.help_text %}
-            <small style="color: #666; display: block; margin-top: 5px;">{{ field.help_text }}</small>
+    <div class="auth-panel">
+        <div class="auth-heading"><p class="eyebrow">Your next chapter</p><h2>Create your account</h2><p>Join a community that keeps learning.</p></div>
+        {% get_providers as socialaccount_providers %}
+        {% for provider in socialaccount_providers %}
+            {% if provider.id == 'google' %}
+            <a href="{% provider_login_url provider.id %}" class="google-button"><span class="google-mark">G</span> Sign up with Google</a>
             {% endif %}
-            {% for error in field.errors %}
-            <p style="color: red; font-size: 0.9em;">{{ error }}</p>
-            {% endfor %}
-        </div>
         {% endfor %}
-
-        <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Sign Up</button>
-    </form>
-
-    <p style="text-align: center; margin-top: 20px;">
-        Already have an account? <a href="{% url 'login' %}">Log In</a>
-    </p>
-</div>
+        <div class="form-divider"><span>or sign up with email</span></div>
+        <form method="post" class="stacked-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="field-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="button button-full">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'account_login' %}">Log in</a></p>
+    </div>
+</section>
 {% endblock %}

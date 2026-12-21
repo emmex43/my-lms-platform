@@ -1,23 +1,23 @@
 {% extends 'courses/base.html' %}
+{% block title %}{{ lesson.title }} · {{ course.title }}{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 800px;">
+<a href="{% url 'course_detail' course.id %}" class="back-link" aria-label="Back to {{ course.title }}">
+    <span class="back-link-icon" aria-hidden="true">←</span>
+    <span class="back-link-label">{{ course.title }}</span>
+</a>
 
-    <a href="{% url 'course_detail' course.id %}"
-        style="text-decoration: none; color: #7f8c8d; margin-bottom: 20px; display: inline-block;">
-        &larr; Back to {{ course.title }}
-    </a>
+<article class="lesson-page">
+    <header class="lesson-heading">
+        <p class="eyebrow">Lesson {{ lesson.order|add:1 }} · {{ course.title }}</p>
+        <h1>{{ lesson.title }}</h1>
+    </header>
 
-    <h2 style="margin-top: 0;">{{ lesson.title }}</h2>
-
-    {% if lesson.video_url %}
-    <div
-        style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; background: #000; margin-bottom: 20px; border-radius: 10px;">
-        <iframe src="https://www.youtube.com/embed/{{ lesson.get_video_id }}"
-            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" frameborder="0"
+    {% if lesson.video_url and lesson.get_video_id %}
+    <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/{{ lesson.get_video_id }}" title="{{ lesson.title }} video"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-        </iframe>
+            allowfullscreen loading="lazy"></iframe>
     </div>
     {% endif %}
 
@@ -26,65 +26,56 @@
     </div>
 
     {% if lesson.lesson_file %}
-    <div
-        style="margin-top: 30px; padding: 20px; background-color: #f1f8ff; border-left: 5px solid #3498db; border-radius: 4px;">
-        <h4 style="margin-top: 0; color: #2c3e50;">📂 Lesson Materials</h4>
-        <p>Download the resources for this lecture:</p>
-        <a href="{{ lesson.lesson_file.url }}" class="btn"
-            style="background-color: #34495e; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px;"
-            download>
-            ⬇️ Download File
-        </a>
-    </div>
+    <aside class="resource-card">
+        <span class="resource-icon" aria-hidden="true">↧</span>
+        <div><p class="eyebrow">Keep this handy</p><h2>Lesson materials</h2><p>Download the resources for this lesson.</p></div>
+        <a href="{{ lesson.lesson_file.url }}" class="button button-secondary" download>Download file <span aria-hidden="true">↗</span></a>
+    </aside>
     {% endif %}
-
-    <hr style="margin: 40px 0;">
 
     {% if lesson.quiz_question %}
-    <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; border: 1px solid #ddd; margin-top: 30px;">
-        <h3 style="margin-top: 0; color: #2c3e50;">📝 Quick Quiz</h3>
-
+    <section class="quiz-card">
+        <div class="quiz-heading"><span class="quiz-icon" aria-hidden="true">?</span><div><p class="eyebrow">Quick check-in</p><h2>Test your understanding</h2></div></div>
         {% if quiz_result %}
-        <div class="quiz-result {% if 'Correct' in quiz_result %}quiz-success{% else %}quiz-error{% endif %}">
-            {{ quiz_result }}
-        </div>
+        <div class="quiz-result {% if quiz_result == 'Correct! 🎉' %}quiz-success{% else %}quiz-error{% endif %}" role="status">{{ quiz_result }}</div>
         {% endif %}
-        <p style="font-size: 1.2rem; font-weight: bold; margin-bottom: 15px;">{{ lesson.quiz_question }}</p>
-
-        <form method="post">
+        <p class="quiz-question">{{ lesson.quiz_question }}</p>
+        <form method="post" class="quiz-form">
             {% csrf_token %}
-
-            <div style="margin-bottom: 10px;">
-                <label
-                    style="cursor: pointer; display: block; padding: 10px; background: white; border: 1px solid #eee; border-radius: 5px;">
-                    <input type="radio" name="answer" value="A" required style="margin-right: 10px;">
-                    <strong style="color: #3498db;">A:</strong> {{ lesson.option_a }}
-                </label>
-            </div>
-
-            <div style="margin-bottom: 10px;">
-                <label
-                    style="cursor: pointer; display: block; padding: 10px; background: white; border: 1px solid #eee; border-radius: 5px;">
-                    <input type="radio" name="answer" value="B" style="margin-right: 10px;">
-                    <strong style="color: #3498db;">B:</strong> {{ lesson.option_b }}
-                </label>
-            </div>
-
-            <div style="margin-bottom: 10px;">
-                <label
-                    style="cursor: pointer; display: block; padding: 10px; background: white; border: 1px solid #eee; border-radius: 5px;">
-                    <input type="radio" name="answer" value="C" style="margin-right: 10px;">
-                    <strong style="color: #3498db;">C:</strong> {{ lesson.option_c }}
-                </label>
-            </div>
-
-            <button type="submit" class="btn"
-                style="background-color: #3498db; color: white; margin-top: 15px; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem;">
-                Check Answer
-            </button>
+            <label class="quiz-option"><input type="radio" name="answer" value="A" required><span><b>A</b>{{ lesson.option_a }}</span></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="B"><span><b>B</b>{{ lesson.option_b }}</span></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="C"><span><b>C</b>{{ lesson.option_c }}</span></label>
+            <button type="submit" class="button">Check your answer <span aria-hidden="true">→</span></button>
         </form>
-    </div>
+    </section>
     {% endif %}
 
-</div>
+    <div class="lesson-footer">
+        <a href="{% url 'course_detail' course.id %}" class="back-link back-link-footer" aria-label="Back to syllabus">
+            <span class="back-link-icon" aria-hidden="true">←</span>
+            <span class="back-link-label">Back to syllabus</span>
+        </a>
+    </div>
+</article>
+
+<script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)'], ['$', '$']],
+            displayMath: [['\\[', '\\]'], ['$$', '$$']],
+            processEscapes: true
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        }
+    };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    window.addEventListener('load', function () {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise(document.querySelectorAll('.lesson-content'));
+        }
+    });
+</script>
 {% endblock %}

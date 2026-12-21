@@ -1,93 +1,85 @@
 {% extends 'courses/base.html' %}
+{% block title %}{{ course.title }} · Northstar Learning{% endblock %}
 
 {% block content %}
-<div class="course-header">
-    <h1>{{ course.title }}</h1>
-    <p>{{ course.description|linebreaks }}</p>
+<a href="{% url 'course_list' %}" class="back-link"><span aria-hidden="true">←</span> All courses</a>
 
-    {% if user == course.instructor or user.is_superuser %}
-    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 20px 0; border: 1px solid #ffeeba;">
-        <strong style="color: #856404;">👨‍🏫 Instructor Tools (Admin Access):</strong>
-        <div style="margin-top: 10px;">
-            <a href="{% url 'edit_course' course.id %}" class="btn"
-                style="background: #f39c12; padding: 5px 15px; font-size: 0.9rem;">✏️ Edit</a>
-            <a href="{% url 'delete_course' course.id %}" class="btn"
-                style="background: #c0392b; padding: 5px 15px; font-size: 0.9rem;">🗑️ Delete</a>
-            <a href="{% url 'add_lesson' course.id %}" class="btn"
-                style="background: #27ae60; padding: 5px 15px; font-size: 0.9rem; margin-left: 10px;">➕ Add Lesson</a>
+<section class="course-detail-hero">
+    <div class="detail-copy">
+        <p class="eyebrow">Course overview</p>
+        <h1>{{ course.title }}</h1>
+        <div class="detail-description">{{ course.description|linebreaks }}</div>
+        <div class="detail-instructor">
+            {% if course.instructor.profile.profile_pic %}
+            <img src="{{ course.instructor.profile.profile_pic.url }}" alt="">
+            {% else %}
+            <span class="avatar-fallback">{{ course.instructor.username|first|upper }}</span>
+            {% endif %}
+            <span><small>Created by</small><strong>{{ course.instructor.username }}</strong></span>
+        </div>
+        <div class="detail-actions">
+            {% if user.is_authenticated %}
+                {% if user in course.students.all %}
+                <span class="button button-enrolled">You’re enrolled <span aria-hidden="true">✓</span></span>
+                {% else %}
+                <form method="post" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="button">Join this course <span aria-hidden="true">→</span></button>
+                </form>
+                {% endif %}
+            {% else %}
+            <a href="{% url 'account_login' %}" class="button">Log in to enroll <span aria-hidden="true">→</span></a>
+            {% endif %}
+            {% if user == course.instructor or user.is_superuser %}
+            <div class="instructor-actions">
+                <a href="{% url 'edit_course' course.id %}" class="button button-secondary button-small">Edit course</a>
+                <a href="{% url 'add_lesson' course.id %}" class="button button-secondary button-small">Add lesson</a>
+                <a href="{% url 'delete_course' course.id %}" class="text-link text-danger">Delete</a>
+            </div>
+            {% endif %}
         </div>
     </div>
-    {% endif %}
-
-    <div style="margin-top: 20px; margin-bottom: 20px;">
-        {% if user.is_authenticated %}
-        {% if user in course.students.all %}
-        <button class="btn" style="background-color: #27ae60; cursor: default;">✅ You are Enrolled</button>
-        {% else %}
-        <a href="{% url 'enroll_course' course.id %}" class="btn">Join This Class</a>
-        {% endif %}
-        {% else %}
-        <a href="{% url 'account_login' %}" class="btn" style="background-color: #7f8c8d;">Login to Enroll</a>
-        {% endif %}
+    <div class="detail-image">
+        {% if course.course_image %}<img src="{{ course.course_image.url }}" alt="{{ course.title }}">
+        {% else %}<img src="{{ course.image_url }}" alt="{{ course.title }}">{% endif %}
+        <span class="image-caption">{{ course.lessons.count }} lessons · Learn at your own pace</span>
     </div>
-</div>
+</section>
 
 {% for session in course.live_sessions.all %}
-{% if session.is_active %}
-<div
-    style="background-color: #ffebee; border: 2px solid #ef5350; border-radius: 10px; padding: 20px; margin-bottom: 30px; text-align: center; animation: pulse 2s infinite;">
-
-    <h3 style="color: #c62828; margin: 0 0 10px 0;">🔴 LIVE NOW: {{ session.title }}</h3>
-    <p style="color: #555;">The instructor is currently teaching live.</p>
-
-    <a href="{{ session.get_join_url }}" target="_blank" class="btn"
-        style="background-color: #d32f2f; color: white; padding: 12px 25px; font-weight: bold; font-size: 1.1rem; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px;">
-        📹 JOIN LIVE CLASS
-    </a>
-
-</div>
-{% endif %}
+    {% if session.is_active %}
+    <section class="live-banner">
+        <span class="live-indicator"></span>
+        <div><p class="eyebrow">Happening now</p><h2>{{ session.title }}</h2><p>Your instructor is live. Join the session.</p></div>
+        <a href="{{ session.get_join_url }}" target="_blank" rel="noopener noreferrer" class="button button-live">Join live class <span aria-hidden="true">↗</span></a>
+    </section>
+    {% endif %}
 {% endfor %}
 
-<style>
-    @keyframes pulse {
-        0% {
-            box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.4);
-        }
-
-        70% {
-            box-shadow: 0 0 0 10px rgba(239, 83, 80, 0);
-        }
-
-        100% {
-            box-shadow: 0 0 0 0 rgba(239, 83, 80, 0);
-        }
-    }
-</style>
-
-<hr>
-
-<h3>Syllabus</h3>
-<ul class="lesson-list">
-    {% for lesson in course.lessons.all %}
-    <li class="lesson-item">
-        <a href="{% url 'lesson_detail' course.id lesson.id %}"
-            style="text-decoration: none; color: #333; display: block;">
-            <strong>Lesson {{ forloop.counter }}:</strong>
-            {{ lesson.title }}
-
-            {% if user.is_authenticated %}
-            <span style="float:right; color: #3498db;">Start ▶</span>
-            {% else %}
-            <span style="float:right; color: #666;">🔒 Login to View</span>
-            {% endif %}
+<section class="syllabus-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">What you’ll learn</p><h2>Course syllabus</h2></div>
+        <span class="result-count">{{ course.lessons.count }} lesson{{ course.lessons.count|pluralize }}</span>
+    </div>
+    <div class="syllabus-list">
+        {% for lesson in course.lessons.all %}
+        <a href="{% url 'lesson_detail' course.id lesson.id %}" class="syllabus-item">
+            <span class="lesson-number">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="syllabus-title">{{ lesson.title }}</span>
+            <span class="syllabus-access">
+                {% if user == course.instructor or user.is_superuser or user in course.students.all %}
+                Open lesson
+                {% elif user.is_authenticated %}
+                Enroll to view
+                {% else %}
+                Log in to view
+                {% endif %}
+            </span>
+            <span class="syllabus-arrow" aria-hidden="true">↗</span>
         </a>
-    </li>
-    {% empty %}
-    <li>No lessons added yet.</li>
-    {% endfor %}
-</ul>
-
-<br>
-<a href="{% url 'course_list' %}">← Back to All Courses</a>
+        {% empty %}
+        <div class="empty-state empty-state-inline"><h3>Lessons are coming soon.</h3><p>The instructor is preparing course materials.</p></div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

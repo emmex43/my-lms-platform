@@ -4,6 +4,10 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from ckeditor_uploader.fields import RichTextUploadingField
 from django.utils import timezone
+from .ai_utils import generate_lesson_from_pdf
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class Course(models.Model):
@@ -58,6 +62,37 @@ class Lesson(models.Model):
         elif "youtu.be" in self.video_url:
             return self.video_url.split("/")[-1]
         return None
+
+    def save(self, *args, **kwargs):
+        # Ensure the uploaded file is written to disk before processing.
+        update_fields = kwargs.get('update_fields', None)
+
+        if update_fields and 'lesson_file' not in update_fields:
+            # Caller requested partial update but the file may not be saved yet.
+            # Perform a full save to ensure the file is available on disk.
+            kwargs_full = kwargs.copy()
+            kwargs_full.pop('update_fields', None)
+            super().save(*args, **kwargs_full)
+        else:
+            super().save(*args, **kwargs)
+
+        # If there's a lesson file and content is empty, try generating content.
+        if self.lesson_file and not self.content:
+            try:
+                pdf_path = self.lesson_file.path
+
+                # Only handle PDFs here
+                if pdf_path and pdf_path.lower().endswith('.pdf'):
+                    generated_html = generate_lesson_from_pdf(pdf_path)
+
+                    if generated_html:
+                        self.content = generated_html
+                        super().save(update_fields=['content'])
+
+            except Exception:
+                # Log the exception with traceback for debugging
+                logger.exception("AI generation for lesson failed (file=%s)", getattr(
+                    self.lesson_file, 'name', None))
 
 # --- PROFILE MODEL (Fixed: Only One Definition) ---
 

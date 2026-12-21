@@ -1,29 +1,29 @@
 {% extends 'courses/base.html' %}
+{% block title %}Manage course · Northstar Learning{% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <h2 style="text-align: center; margin-bottom: 30px; color: #34495e;">Manage Course</h2>
-
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        {% for field in form %}
-        <div class="form-group">
-            <label style="font-weight: bold; display: block; margin-bottom: 5px;">{{ field.label }}</label>
-
-            {{ field }}
-
-            {% if field.help_text %}
-            <small style="color: #7f8c8d;">{{ field.help_text }}</small>
-            {% endif %}
-
-            {% for error in field.errors %}
-            <div style="color: red; font-size: 0.9rem; margin-top: 5px;">{{ error }}</div>
+<a href="{% url 'course_list' %}" class="back-link"><span aria-hidden="true">←</span> Back to courses</a>
+<section class="form-layout">
+    <div class="form-aside">
+        <p class="eyebrow">Make knowledge useful</p>
+        <h1>Shape a course that changes someone’s day.</h1>
+        <p>Start with the essentials. You can add lessons and resources whenever you’re ready.</p>
+        <span class="form-aside-mark" aria-hidden="true">✳</span>
+    </div>
+    <div class="form-card">
+        <div class="form-card-heading"><p class="eyebrow">Course details</p><h2>Tell us about your course</h2></div>
+        <form method="post" enctype="multipart/form-data" class="stacked-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="field-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
             {% endfor %}
-        </div>
-        {% endfor %}
-
-        <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Save Course</button>
-    </form>
-</div>
+            <button type="submit" class="button">Save course <span aria-hidden="true">→</span></button>
+        </form>
+    </div>
+</section>
 {% endblock %}
