@@ -2,6 +2,10 @@
 {% block title %}Delete {{ course.title }} · Northstar Learning{% endblock %}
 
 {% block content %}
+<a href="{% url 'course_detail' course.id %}" class="back-link" aria-label="Back to {{ course.title }}">
+    <span class="back-link-icon" aria-hidden="true">←</span>
+    <span class="back-link-label">{{ course.title }}</span>
+</a>
 <section class="confirm-card">
     <span class="confirm-icon" aria-hidden="true">!</span>
     <p class="eyebrow">Course management</p>

@@ -6,6 +6,8 @@ from ckeditor_uploader.fields import RichTextUploadingField
 from django.utils import timezone
 from .ai_utils import generate_lesson_from_pdf
 import logging
+import re
+from urllib.parse import parse_qs, urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -57,11 +59,26 @@ class Lesson(models.Model):
     def get_video_id(self):
         if not self.video_url:
             return None
-        if "v=" in self.video_url:
-            return self.video_url.split("v=")[1].split("&")[0]
-        elif "youtu.be" in self.video_url:
-            return self.video_url.split("/")[-1]
-        return None
+
+        parsed_url = urlsplit(self.video_url)
+        hostname = (parsed_url.hostname or "").lower()
+        if hostname not in {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"}:
+            return None
+
+        if hostname.endswith("youtube.com"):
+            video_id = parse_qs(parsed_url.query).get("v", [None])[0]
+            if not video_id:
+                path_parts = parsed_url.path.strip("/").split("/")
+                if len(path_parts) >= 2 and path_parts[0] in {"embed", "shorts", "live", "v"}:
+                    video_id = path_parts[1]
+                elif path_parts:
+                    video_id = path_parts[-1]
+        else:
+            # Use the final path segment so malformed pasted links with a repeated
+            # URL prefix can still recover a valid video ID.
+            video_id = parsed_url.path.rstrip("/").split("/")[-1]
+
+        return video_id if video_id and re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) else None
 
     def save(self, *args, **kwargs):
         # Ensure the uploaded file is written to disk before processing.

@@ -2,7 +2,10 @@
 {% block title %}Manage course · Northstar Learning{% endblock %}
 
 {% block content %}
-<a href="{% url 'course_list' %}" class="back-link"><span aria-hidden="true">←</span> Back to courses</a>
+<a href="{% url 'course_list' %}" class="back-link" aria-label="Back to courses">
+    <span class="back-link-icon" aria-hidden="true">←</span>
+    <span class="back-link-label">Back to courses</span>
+</a>
 <section class="form-layout">
     <div class="form-aside">
         <p class="eyebrow">Make knowledge useful</p>

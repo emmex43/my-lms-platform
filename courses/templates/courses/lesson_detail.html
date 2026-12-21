@@ -15,9 +15,10 @@
 
     {% if lesson.video_url and lesson.get_video_id %}
     <div class="video-frame">
-        <iframe src="https://www.youtube.com/embed/{{ lesson.get_video_id }}" title="{{ lesson.title }} video"
+        <iframe src="https://www.youtube.com/embed/{{ lesson.get_video_id }}?playsinline=1"
+            title="{{ lesson.title }} video" width="560" height="315"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen loading="lazy"></iframe>
+            allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     {% endif %}
 

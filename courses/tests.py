@@ -79,7 +79,11 @@ class CoursePageTests(TestCase):
             title="Another course",
             description="Another description.",
         )
-        lesson = Lesson.objects.create(course=course, title="First lesson")
+        lesson = Lesson.objects.create(
+            course=course,
+            title="First lesson",
+            video_url="https://youtu.be/0k3SE16_bnU",
+        )
         other_lesson = Lesson.objects.create(course=other_course, title="Other lesson")
         self.client.force_login(self.user)
 
@@ -87,10 +91,33 @@ class CoursePageTests(TestCase):
         self.assertEqual(self.client.get(lesson_url).status_code, 403)
 
         course.students.add(self.user)
-        self.assertEqual(self.client.get(lesson_url).status_code, 200)
+        response = self.client.get(lesson_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'referrerpolicy="strict-origin-when-cross-origin"')
+        self.assertContains(response, "https://www.youtube.com/embed/0k3SE16_bnU?playsinline=1")
+        self.assertContains(response, 'width="560" height="315"')
 
         mismatched_url = reverse("lesson_detail", args=[course.id, other_lesson.id])
         self.assertEqual(self.client.get(mismatched_url).status_code, 404)
+
+    def test_youtube_links_are_parsed_and_invalid_links_are_rejected(self):
+        instructor = User.objects.create_user(username="video-instructor")
+        course = Course.objects.create(
+            instructor=instructor,
+            title="Video course",
+            description="Course description.",
+        )
+        cases = (
+            ("https://www.youtube.com/watch?v=0k3SE16_bnU&feature=share", "0k3SE16_bnU"),
+            ("https://youtu.be/UGVEtzgR0lw?si=share", "UGVEtzgR0lw"),
+            ("https://youtu.be/UGVhttps://youtu.be/UGVEtzgR0lw?si=share", "UGVEtzgR0lw"),
+            ("https://example.com/watch?v=0k3SE16_bnU", None),
+        )
+
+        for video_url, expected_id in cases:
+            with self.subTest(video_url=video_url):
+                lesson = Lesson(course=course, title="Video lesson", video_url=video_url)
+                self.assertEqual(lesson.get_video_id(), expected_id)
 
 
 class LessonGenerationTests(TestCase):
